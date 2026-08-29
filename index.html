@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ARK PROUD TOBE OZR – Payment Gateway</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    /* ===== RESET & BASE ===== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 20% 30%, #0b1a2a, #030b12);
+      padding: 16px;
+      overflow-x: hidden;
+    }
+
+    /* ===== ANIMASI BACKGROUND ===== */
+    .bg-anim {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .bg-anim .orbit {
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 200, 255, 0.03);
+      animation: putar linear infinite;
+    }
+
+    .bg-anim .orbit:nth-child(1) {
+      width: 300px;
+      height: 300px;
+      top: 10%;
+      left: -10%;
+      animation-duration: 25s;
+    }
+    .bg-anim .orbit:nth-child(2) {
+      width: 500px;
+      height: 500px;
+      bottom: -20%;
+      right: -20%;
+      animation-duration: 35s;
+      animation-direction: reverse;
+    }
+    .bg-anim .orbit:nth-child(3) {
+      width: 200px;
+      height: 200px;
+      top: 50%;
+      left: 60%;
+      animation-duration: 20s;
+    }
+
+    @keyframes putar {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .bg-anim .dot {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      background: rgba(0, 200, 255, 0.10);
+      border-radius: 50%;
+      top: -3px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    /* ===== CARD UTAMA ===== */
+    .card {
+      position: relative;
+      z-index: 1;
+      max-width: 500px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.02);
+      backdrop-filter: blur(40px) saturate(1.4);
+      -webkit-backdrop-filter: blur(40px) saturate(1.4);
+      border-radius: 56px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      padding: 40px 30px 34px;
+      box-shadow: 0 40px 100px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.02) inset;
+      animation: naik 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @keyframes naik {
+      0% { opacity: 0; transform: translateY(50px) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* ===== LOGO AREA ===== */
+    .logo-area {
+      text-align: center;
+      margin-bottom: 22px;
+      animation: fadeLogo 1.2s ease both;
+      animation-delay: 0.2s;
+    }
+
+    @keyframes fadeLogo {
+      0% { opacity: 0; transform: scale(0.8); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .logo-symbol {
+      display: inline-block;
+      background: linear-gradient(145deg, rgba(0, 200, 255, 0.08), rgba(0, 100, 255, 0.02));
+      border: 1px solid rgba(0, 200, 255, 0.06);
+      padding: 16px 32px;
+      border-radius: 40px;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 4px;
+      background: linear-gradient(135deg, #f0faff, #80d0ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      box-shadow: 0 8px 30px rgba(0, 200, 255, 0.04);
+    }
+
+    .logo-symbol small {
+      font-size: 12px;
+      font-weight: 300;
+      letter-spacing: 2px;
+      -webkit-text-fill-color: rgba(255, 255, 255, 0.15);
+      display: block;
+      margin-top: 4px;
+    }
+
+    .logo-symbol .ark {
+      font-size: 36px;
+      letter-spacing: 6px;
+    }
+
+    /* ===== BADGE ===== */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .badge {
+      background: rgba(0, 200, 255, 0.06);
+      border: 1px solid rgba(0, 200, 255, 0.08);
+      padding: 5px 16px;
+      border-radius: 60px;
+      font-size: 10px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.30);
+      letter-spacing: 0.5px;
+    }
+
+    .badge i {
+      margin-right: 4px;
+      color: #00c8ff;
+    }
+
+    .icon-shield {
+      color: rgba(0, 200, 255, 0.08);
+      font-size: 18px;
+    }
+
+    /* ===== PROFIL ===== */
+    .profil {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .avatar {
+      width: 56px;
+      height: 56px;
+      background: linear-gradient(145deg, #00c8ff, #0055ff);
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      color: white;
+      box-shadow: 0 8px 24px rgba(0, 100, 255, 0.15);
+      animation: avatarPulse 3s ease-in-out infinite;
+    }
+
+    @keyframes avatarPulse {
+      0%, 100% { box-shadow: 0 8px 24px rgba(0, 100, 255, 0.15); }
+      50% { box-shadow: 0 8px 40px rgba(0, 100, 255, 0.30); }
+    }
+
+    .profil .nama h2 {
+      font-size: 22px;
+      font-weight: 700;
+      background: linear-gradient(to right, #f0faff, #a8d4ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .profil .nama p {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.20);
+      font-weight: 300;
+      letter-spacing: 0.3px;
+    }
+
+    /* ===== KATA BIJAK ===== */
+    .kata {
+      background: rgba(0, 200, 255, 0.02);
+      border-left: 3px solid rgba(0, 200, 255, 0.15);
+      padding: 14px 18px;
+      border-radius: 16px;
+      margin-bottom: 24px;
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.35);
+      font-style: italic;
+      line-height: 1.6;
+      animation: fadeKata 1s ease both;
+      animation-delay: 0.4s;
+    }
+
+    @keyframes fadeKata {
+      0% { opacity: 0; transform: translateX(-10px); }
+      100% { opacity: 1; transform: translateX(0); }
+    }
+
+    .kata i {
+      color: #00c8ff;
+      margin-right: 8px;
+      opacity: 0.5;
+    }
+
+    .kata strong {
+      color: rgba(255, 255, 255, 0.50);
+      font-weight: 600;
+    }
+
+    /* ===== TAB ===== */
+    .tab-wrapper {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 20px;
+      background: rgba(255, 255, 255, 0.01);
+      border-radius: 40px;
+      padding: 5px;
+      border: 1px solid rgba(255, 255, 255, 0.02);
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 11px 8px;
+      border: none;
+      background: transparent;
+      border-radius: 30px;
+      font-size: 13px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.15);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .tab-btn i {
+      font-size: 15px;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(145deg, #00c8ff, #0055ff);
+      color: white;
+      box-shadow: 0 6px 24px rgba(0, 100, 255, 0.15);
+    }
+
+    .tab-btn:hover:not(.active) {
+      color: rgba(255, 255, 255, 0.30);
+    }
+
+    /* ===== PANEL ===== */
+    .panel {
+      display: none;
+      animation: fadePanel 0.5s ease both;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    @keyframes fadePanel {
+      0% { opacity: 0; transform: translateY(12px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== NOMOR DANA ===== */
+    .nomor-box {
+      background: rgba(0, 200, 255, 0.02);
+      border: 1px solid rgba(0, 200, 255, 0.04);
+      border-radius: 100px;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .nomor-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .nomor-left i {
+      color: #00c8ff;
+      font-size: 16px;
+      opacity: 0.5;
+    }
+
+    .nomor-left span {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      background: linear-gradient(135deg, #e8f4ff, #a8d4ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .btn-copy {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      color: rgba(255, 255, 255, 0.30);
+      padding: 7px 16px;
+      border-radius: 40px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-copy:hover {
+      background: #00c8ff;
+      color: #0b1a2a;
+      box-shadow: 0 0 30px rgba(0, 200, 255, 0.10);
+    }
+
+    /* ===== QRIS ===== */
+    .qris-box {
+      text-align: center;
+      padding: 8px 0 12px;
+    }
+
+    .qris-box .qris-placeholder {
+      width: 160px;
+      height: 160px;
+      margin: 0 auto 12px;
+      background: white;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 4px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+      border: 2px solid rgba(255, 255, 255, 0.03);
+      transition: all 0.3s ease;
+    }
+
+    .qris-placeholder:hover {
+      transform: scale(1.02);
+    }
+
+    .qris-placeholder i {
+      font-size: 56px;
+      color: #1a1a2e;
+      opacity: 0.7;
+    }
+
+    .qris-placeholder .qris-text {
+      font-size: 11px;
+      color: #1a1a2e;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .qris-placeholder .qris-sub {
+      font-size: 9px;
+      color: #555;
+    }
+
+    .qris-box .qris-nmid {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.20);
+      background: rgba(255, 255, 255, 0.01);
+      padding: 6px 16px;
+      border-radius: 40px;
+      display: inline-block;
+      border: 1px solid rgba(255, 255, 255, 0.02);
+    }
+
+    .qris-box .qris-nmid strong {
+      color: rgba(255, 255, 255, 0.40);
+    }
+
+    .qris-box .qris-footer {
+      margin-top: 8px;
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.08);
+    }
+
+    .qris-box .qris-footer a {
+      color: rgba(255, 255, 255, 0.15);
+      text-decoration: none;
+    }
+
+    /* ===== FORM ===== */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .form-group .input-wrap {
+      position: relative;
+    }
+
+    .form-group .input-wrap i {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: rgba(255, 255, 255, 0.08);
+      font-size: 15px;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 16px 18px 16px 46px;
+      border-radius: 60px;
+      border: 1px solid rgba(255, 255, 255, 0.03);
+      background: rgba(255, 255, 255, 0.01);
+      font-size: 15px;
+      color: #fff;
+      outline: none;
+      transition: all 0.25s ease;
+    }
+
+    .form-group input::placeholder {
+      color: rgba(255, 255, 255, 0.10);
+      font-weight: 300;
+    }
+
+    .form-group input:focus {
+      border-color: rgba(0, 200, 255, 0.15);
+      background: rgba(0, 200, 255, 0.01);
+      box-shadow: 0 0 0 4px rgba(0, 200, 255, 0.02);
+    }
+
+    .btn-bayar {
+      width: 100%;
+      padding: 18px;
+      border: none;
+      border-radius: 60px;
+      font-size: 17px;
+      font-weight: 700;
+      background: linear-gradient(145deg, #00c8ff, #0055ff);
+      color: #fff;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      box-shadow: 0 12px 40px -8px rgba(0, 100, 255, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      letter-spacing: 0.3px;
+    }
+
+    .btn-bayar:hover {
+      transform: scale(1.02);
+      box-shadow: 0 16px 50px -6px rgba(0, 100, 255, 0.20);
+    }
+
+    .btn-bayar:active {
+      transform: scale(0.96);
+    }
+
+    /* ===== STATUS ===== */
+    .status {
+      margin-top: 16px;
+      padding: 12px 16px;
+      border-radius: 40px;
+      background: rgba(255, 255, 255, 0.005);
+      border: 1px solid rgba(255, 255, 255, 0.01);
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.15);
+      text-align: center;
+      transition: all 0.3s;
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .status i {
+      color: #00c8ff;
+      opacity: 0.3;
+    }
+
+    .status.success {
+      border-color: rgba(0, 200, 255, 0.08);
+      color: rgba(255, 255, 255, 0.40);
+    }
+    .status.error {
+      border-color: rgba(255, 170, 51, 0.08);
+      color: #ffaa33;
+    }
+
+    /* ===== RIWAYAT ===== */
+    .riwayat {
+      margin-top: 24px;
+      background: rgba(0, 0, 0, 0.10);
+      border-radius: 24px;
+      padding: 14px 16px;
+      border: 1px solid rgba(255, 255, 255, 0.01);
+      max-height: 120px;
+      overflow-y: auto;
+    }
+
+    .riwayat::-webkit-scrollbar {
+      width: 3px;
+    }
+    .riwayat::-webkit-scrollbar-thumb {
+      background: rgba(0, 200, 255, 0.06);
+      border-radius: 10px;
+    }
+
+    .riwayat-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.06);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.01);
+      padding-bottom: 6px;
+      margin-bottom: 4px;
+    }
+
+    .riwayat-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 5px 0;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.15);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.005);
+    }
+
+    .riwayat-item span:first-child {
+      color: rgba(255, 255, 255, 0.10);
+    }
+    .riwayat-item span:nth-child(2) {
+      color: #00c8ff;
+      font-weight: 600;
+      opacity: 0.6;
+    }
+    .riwayat-item span:last-child {
+      font-size: 9px;
+      color: rgba(255, 255, 255, 0.04);
+    }
+
+    .empty-riwayat {
+      text-align: center;
+      color: rgba(255, 255, 255, 0.03);
+      font-size: 11px;
+      padding: 6px 0;
+    }
+
+    /* ===== FOOTER ===== */
+    .footer {
+      margin-top: 22px;
+      text-align: center;
+      font-size: 9px;
+      color: rgba(255, 255, 255, 0.02);
+      letter-spacing: 1px;
+    }
+
+    .footer i {
+      margin-right: 4px;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 460px) {
+      .card { padding: 28px 18px 24px; border-radius: 40px; }
+      .logo-symbol { font-size: 22px; padding: 12px 20px; }
+      .logo-symbol .ark { font-size: 28px; }
+      .profil .nama h2 { font-size: 19px; }
+      .nomor-left span { font-size: 16px; }
+      .btn-bayar { font-size: 15px; padding: 16px; }
+      .qris-box .qris-placeholder { width: 140px; height: 140px; }
+      .qris-placeholder i { font-size: 48px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== BACKGROUND ANIMASI ===== -->
+  <div class="bg-anim">
+    <div class="orbit"><span class="dot"></span></div>
+    <div class="orbit"><span class="dot"></span></div>
+    <div class="orbit"><span class="dot"></span></div>
+  </div>
+
+  <!-- ===== CARD UTAMA ===== -->
+  <div class="card">
+
+    <!-- HEADER -->
+    <div class="header">
+      <span class="badge"><i class="fas fa-check-circle"></i> VERIFIED</span>
+      <i class="fas fa-shield-alt icon-shield"></i>
+    </div>
+
+    <!-- LOGO -->
+    <div class="logo-area">
+      <div class="logo-symbol">
+        <span class="ark">ARK</span>
+        <small>PROUD TOBE OZR</small>
+      </div>
+    </div>
+
+    <!-- PROFIL -->
+    <div class="profil">
+      <div class="avatar"><i class="fas fa-user"></i></div>
+      <div class="nama">
+        <h2>DANAR WIDIANTO</h2>
+        <p><i class="fas fa-circle" style="color:#00c8ff; font-size:6px;"></i> Online • DANA & QRIS</p>
+      </div>
+    </div>
+
+    <!-- KATA BIJAK -->
+    <div class="kata">
+      <i class="fas fa-quote-left"></i> 
+      "Kami bangga melayani dengan <strong>penuh kepercayaan</strong>. Setiap transaksi adalah bentuk tanggung jawab yang kami jaga."
+    </div>
+
+    <!-- TAB -->
+    <div class="tab-wrapper">
+      <button class="tab-btn active" data-panel="panel-dana"><i class="fab fa-android"></i> DANA</button>
+      <button class="tab-btn" data-panel="panel-qris"><i class="fas fa-qrcode"></i> QRIS</button>
+    </div>
+
+    <!-- PANEL DANA -->
+    <div class="panel active" id="panel-dana">
+      <div class="nomor-box">
+        <div class="nomor-left">
+          <i class="fas fa-phone-alt"></i>
+          <span>082115661680</span>
+        </div>
+        <button class="btn-copy" onclick="copyNomor()">
+          <i class="fas fa-copy"></i> Salin
+        </button>
+      </div>
+
+      <div class="form-group">
+        <div class="input-wrap">
+          <i class="fas fa-user"></i>
+          <input type="text" id="namaPembeli" placeholder="Nama lengkap kamu" />
+        </div>
+        <div class="input-wrap">
+          <i class="fas fa-coins"></i>
+          <input type="number" id="jumlahBayar" placeholder="Nominal pembayaran (Rp)" />
+        </div>
+      </div>
+
+      <button class="btn-bayar" onclick="prosesBayar('DANA')">
+        <i class="fab fa-android"></i> Konfirmasi Bayar via DANA
+      </button>
+    </div>
+
+    <!-- PANEL QRIS -->
+    <div class="panel" id="panel-qris">
+      <div class="qris-box">
+        <div class="qris-placeholder">
+          <i class="fas fa-qrcode"></i>
+          <div class="qris-text">QRIS</div>
+          <div class="qris-sub">Scan & Bayar</div>
+        </div>
+
+        <div class="qris-nmid">
+          <strong>NMID :</strong> ID1026479604591
+        </div>
+
+        <div style="margin-top: 4px; font-size: 11px; color: rgba(255,255,255,0.06);">
+          A01 • Dicetak oleh: 93600915
+        </div>
+
+        <div class="qris-footer">
+          <i class="fas fa-check-circle" style="color: #00c8ff;"></i> Cek aplikasi di <a href="#">www.aspi-qris.id</a>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div class="input-wrap">
+          <i class="fas fa-user"></i>
+          <input type="text" id="namaPembeliQRIS" placeholder="Nama lengkap kamu" />
+        </div>
+        <div class="input-wrap">
+          <i class="fas fa-coins"></i>
+          <input type="number" id="jumlahBayarQRIS" placeholder="Nominal pembayaran (Rp)" />
+        </div>
+      </div>
+
+      <button class="btn-bayar" onclick="prosesBayar('QRIS')">
+        <i class="fas fa-qrcode"></i> Konfirmasi Bayar via QRIS
+      </button>
+    </div>
+
+    <!-- STATUS -->
+    <div class="status" id="statusMessage">
+      <i class="fas fa-info-circle"></i> Pilih metode & isi data
+    </div>
+
+    <!-- RIWAYAT -->
+    <div class="riwayat">
+      <div class="riwayat-header">
+        <span>📋 Riwayat Transaksi</span>
+        <span>Terakhir</span>
+      </div>
+      <div id="riwayatList">
+        <div class="empty-riwayat">Belum ada transaksi</div>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+      <i class="fas fa-lock"></i> 2026 • ARK PROUD TOBE OZR
+    </div>
+
+  </div>
+
+  <script>
+    // ===== DATA =====
+    const OWNER = { nama: "DANAR WIDIANTO", noDana: "082115661680" };
+    let riwayat = [];
+
+    // ===== TAB =====
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        document.getElementById(this.dataset.panel).classList.add('active');
+      });
+    });
+
+    // ===== COPY NOMOR =====
+    function copyNomor() {
+      navigator.clipboard.writeText(OWNER.noDana)
+        .then(() => {
+          const st = document.getElementById('statusMessage');
+          st.className = 'status success';
+          st.innerHTML = `<i class="fas fa-check-circle"></i> Nomor DANA disalin!`;
+          setTimeout(() => {
+            st.className = 'status';
+            st.innerHTML = `<i class="fas fa-info-circle"></i> Pilih metode & isi data`;
+          }, 2500);
+        })
+        .catch(() => alert("Salin manual: 
